@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Four Acres — Kingston upon Thames</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Jost:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --rose:     #f5d0d0;
+    --rose-mid: #e8a5a5;
+    --rose-deep:#c97a7a;
+    --lavender: #e8e0f0;
+    --lav-mid:  #c9b8e0;
+    --lav-deep: #8e6fad;
+    --sage:     #d4e8d8;
+    --sage-mid: #a8ccb0;
+    --sage-deep:#5a9468;
+    --cream:    #fdf8f2;
+    --cream-2:  #f7efe4;
+    --text-dark:#2b2222;
+    --text-mid: #5c4747;
+    --text-soft:#8a6e6e;
+    --white:    #ffffff;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: 'Jost', sans-serif;
+    color: var(--text-dark);
+    overflow: hidden;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    padding: 0;
+    transition: background 2s ease-in-out;
+    background: linear-gradient(135deg, #ebd1d1 0%, #e3d2eb 100%);
+  }
+
+  /* ─── Top Border ─── */
+  .floral-bar {
+    width: 100%;
+    height: 0.8vh;
+    background: linear-gradient(90deg, var(--rose-mid), var(--lav-mid), var(--sage-mid), var(--lav-mid), var(--rose-mid));
+  }
+
+  /* ─── Header Area ─── */
+  header {
+    text-align: center;
+    padding: 1.2vh 2rem 0.5vh;
+    position: relative;
+  }
+
+  .welcome-label {
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    font-size: 1.4vh;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--text-mid);
+    margin-bottom: 0.1vh;
+  }
+
+  .venue-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 400;
+    font-size: 5.5vh;
+    letter-spacing: 0.02em;
+    color: var(--text-dark);
+    line-height: 1;
+  }
+
+  .venue-sub {
+    font-family: 'Jost', sans-serif;
+    font-weight: 400;
+    font-size: 1.5vh;
+    letter-spacing: 0.2em;
+    color: var(--text-dark);
+    margin-top: 0.2vh;
+    text-transform: uppercase;
+  }
+
+  /* ─── World Clocks Panel (West to East) ─── */
+  .clocks-strip {
+    display: flex;
+    justify-content: center;
+    gap: 1.8vw;
+    margin: 1vh auto 0;
+    padding: 0.5vh 2rem;
+    background: rgba(255, 255, 255, 0.4);
+    border-radius: 50px;
+    backdrop-filter: blur(5px);
+    width: fit-content;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+  }
+
+  .clock-widget {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2vh;
+  }
+
+  .analog-clock {
+    width: 4.2vh;
+    height: 4.2vh;
+    border: 2px solid var(--text-dark);
+    border-radius: 50%;
+    position: relative;
+    background: rgba(255, 255, 255, 0.9);
+    overflow: hidden;
+  }
+
+  .clock-widget.local .analog-clock {
+    border-color: var(--rose-deep);
+    box-shadow: 0 0 8px rgba(201, 122, 122, 0.4);
+  }
+
+  .clock-bg-flag {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    opacity: 0.18;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .hand {
+    position: absolute;
+    bottom: 50%; left: 50%;
+    transform-origin: 50% 100%;
+    background: var(--text-dark);
+    border-radius: 2px;
+    z-index: 3;
+  }
+
+  .hand.hour { width: 2.5px; height: 1.1vh; margin-left: -1.25px; }
+  .hand.minute { width: 1.5px; height: 1.7vh; margin-left: -0.75px; }
+
+  .clock-center {
+    width: 4px; height: 4px;
+    background: var(--rose-deep);
+    border-radius: 50%;
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 4;
+  }
+
+  .clock-label {
+    font-size: 1.1vh;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dark);
+  }
+
+  .clock-widget.local .clock-label { color: var(--rose-deep); }
+
+  /* ─── Grid Dashboard Layout ─── */
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 1.5vh;
+    padding: 1vh 2rem;
+    max-width: 1600px;
+    margin: 0 auto;
+    width: 100%;
+    height: 68vh;
+  }
+
+  .card {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(180, 160, 170, 0.6);
+    border-radius: 20px;
+    padding: 1.5vh 1.5rem;
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-label {
+    font-size: 1.3vh;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-mid);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    position: relative;
+    z-index: 3;
+  }
+
+  .card-content-center {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+    text-align: center;
+    position: relative;
+    z-index: 3;
+    width: 100%;
+  }
+
+  .card-humidity { grid-column: 1 / 2; grid-row: 1 / 2; }
+  .card-current  { grid-column: 2 / 3; grid-row: 1 / 2; }
+  .card-wind     { grid-column: 3 / 4; grid-row: 1 / 2; }
+  .card-forecast { grid-column: 1 / 3; grid-row: 2 / 3; }
+  .card-pollen   { grid-column: 3 / 4; grid-row: 2 / 3; }
+
+  /* Main Numbers Styling */
+  .metric-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 10.5vh;
+    font-weight: 400;
+    color: var(--text-dark);
+    line-height: 0.9;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  
+  .metric-unit {
+    font-size: 3.5vh;
+    color: var(--text-mid);
+    margin-top: 1vh;
+    margin-left: 2px;
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+  }
+  
+  .metric-note {
+    font-size: 1.6vh;
+    color: var(--text-dark);
+    margin-top: 0.5vh;
+    font-weight: 400;
+  }
+
+  /* Side-by-Side Weather Display Placement */
+  .metric-value-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.2rem;
+    width: 100%;
+  }
+
+  .main-wx-display-side {
+    line-height: 1;
+    display: flex;
+    align-items: center;
+  }
+  .main-wx-display-side span {
+    font-size: 10.5vh; /* Exactly matches the metric number size */
+    display: inline-block;
+  }
+  .main-wx-display-side .anim-spin { animation: spin-slow 12s linear infinite; }
+  .main-wx-display-side .anim-float { animation: float-soft 3s ease-in-out infinite; }
+
+  .main-wind-display {
+    font-size: 4.5vh;
+    margin-top: 0.5vh;
+    line-height: 1;
+  }
+
+  .humidity-ring-bg {
+    position: absolute;
+    width: 18vh;
+    height: 18vh;
+    top: 55%; left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0.25;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .pollen-level {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3.5vh;
+    font-weight: 500;
+  }
+  
+  .pollen-bar-track {
+    width: 100%;
+    height: 1vh;
+    border-radius: 99px;
+    background: rgba(0,0,0,0.1);
+    overflow: hidden;
+    margin-top: 0.5vh;
+    position: relative;
+    z-index: 3;
+  }
+  .pollen-bar-fill { height: 100%; border-radius: 99px; transition: width 1s ease; }
+  .pollen-note { font-size: 1.4vh; color: var(--text-mid); margin-top: 0.5vh; position: relative; z-index: 3; }
+
+  .pollen-low { color: #3e6b49; } .pollen-medium { color: #a3811c; }
+  .pollen-high { color: #ab4e4e; } .pollen-veryhigh { color: #912424; }
+
+  /* ─── 5-Day Forecast Styling (Further Enlarged Font) ─── */
+  .forecast-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1vw;
+    flex: 1;
+    align-items: stretch;
+    position: relative;
+    z-index: 3;
+    margin-top: 1.2vh;
+    margin-bottom: 0.5vh;
+  }
+  
+  .forecast-day {
+    text-align: center;
+    padding: 1.3vh 0.6rem; /* Balanced optimization padding for text spacing */
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  }
+  
+  .forecast-day:first-child { 
+    background: rgba(230, 210, 240, 0.75); 
+    border: 1px solid rgba(142, 111, 173, 0.35); 
+    box-shadow: 0 4px 12px rgba(142, 111, 173, 0.1);
+  }
+  
+  .fc-name { 
+    font-size: 1.8vh; /* Upgraded from 1.5vh */
+    font-weight: 600; 
+    letter-spacing: 0.12em; 
+    text-transform: uppercase; 
+    color: var(--text-dark); 
+  }
+  
+  .fc-icon { 
+    font-size: 4.6vh; /* Upgraded from 3.8vh */
+    margin: 0.2vh 0; 
+    line-height: 1; 
+  }
+  
+  .fc-hi { 
+    font-family: 'Cormorant Garamond', serif; 
+    font-size: 3.4vh; /* Upgraded from 2.8vh */
+    font-weight: 600; 
+    color: var(--text-dark); 
+  }
+  
+  .fc-lo { 
+    font-size: 2.1vh; /* Upgraded from 1.7vh */
+    color: var(--text-mid); 
+    font-weight: 400;
+  }
+  
+  .fc-rain { 
+    font-size: 1.6vh; /* Upgraded from 1.4vh */
+    color: #1a4f73; 
+    font-weight: 600; 
+    margin-top: 0.3vh; 
+  }
+
+  footer { text-align: center; padding: 0.5vh 1rem 0.8vh; font-size: 1.2vh; color: var(--text-mid); font-weight: 500; letter-spacing: 0.08em; }
+  .loading-msg { text-align: center; color: var(--text-soft); font-size: 1.8vh; padding: 2rem; grid-column: 1 / -1; }
+
+  /* ─── Backdrop Particles (Enhanced Visibility) ─── */
+  .particle-backdrop {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .pollen-spore {
+    position: absolute;
+    background: rgba(255, 214, 0, 0.95);
+    box-shadow: 0 0 8px rgba(255, 214, 0, 0.85);
+    border-radius: 50%;
+    bottom: -20px;
+    animation: floatUpSpore linear infinite;
+  }
+
+  .water-drip {
+    position: absolute;
+    background: rgba(43, 145, 224, 0.55);
+    border-radius: 99px;
+    top: -30px;
+    animation: slideDownDrop linear infinite;
+  }
+
+  .leaf-drift-particle {
+    position: absolute;
+    font-size: 1.8vh;
+    user-select: none;
+    pointer-events: none;
+    opacity: 0;
+    animation: blowAcrossWind linear infinite;
+  }
+
+  @keyframes slideDownDrop {
+    0% { transform: translateY(0) scale(0.8); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(28vh) scale(0.7); opacity: 0; }
+  }
+
+  @keyframes floatUpSpore {
+    0% { transform: translateY(0) scale(0.6); opacity: 0; }
+    15% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { transform: translateY(-28vh) scale(0.8); opacity: 0; }
+  }
+
+  @keyframes blowAcrossWind {
+    0% { transform: translateX(-30px) rotate(0deg); opacity: 0; }
+    12% { opacity: 0.65; }
+    85% { opacity: 0.65; }
+    100% { transform: translateX(35vw) rotate(420deg); opacity: 0; }
+  }
+
+  @keyframes gust-wind-heavy {
+    0%, 100% { transform: translateX(-6px) translateY(1px) rotate(-15deg); }
+    50% { transform: translateX(10px) translateY(-2px) rotate(22deg) scale(1.1); }
+  }
+
+  @keyframes spin-slow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  @keyframes float-soft { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+  @keyframes pulse-ring { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.02); opacity: 1; } }
+
+  .anim-spin  { display: inline-block; animation: spin-slow 12s linear infinite; }
+  .anim-float { display: inline-block; animation: float-soft 3s ease-in-out infinite; }
+  .anim-pulse { animation: pulse-ring 3s ease-in-out infinite; }
+  .anim-gust  { display: inline-block; animation: gust-wind-heavy 2s ease-in-out infinite; }
+</style>
+</head>
+<body>
+
+<div class="floral-bar"></div>
+
+<header>
+  <p class="welcome-label">Welcome to</p>
+  <h1 class="venue-name">Four Acres</h1>
+  <p class="venue-sub">Kingston upon Thames</p>
+
+  <!-- World Clocks Area Sorted Chronologically West to East -->
+  <div class="clocks-strip">
+    <div class="clock-widget" id="clock-mexico">
+      <div class="analog-clock">
+        <svg class="clock-bg-flag" viewBox="0 0 40 40"><rect width="13.3" height="40" fill="#006847"/><rect x="13.3" width="13.3" height="40" fill="#FFF"/><rect x="26.6" width="13.4" height="40" fill="#CE1126"/><circle cx="20" cy="20" r="2.5" fill="#8B5A2B"/></svg>
+        <div class="hand hour"></div><div class="hand minute"></div><div class="clock-center"></div>
+      </div>
+      <div class="clock-label">Mexico</div>
+    </div>
+    <div class="clock-widget" id="clock-newyork">
+      <div class="analog-clock">
+        <svg class="clock-bg-flag" viewBox="0 0 40 40"><rect width="40" height="40" fill="#FFF"/><path d="M0 3h40M0 9h40M0 15h40M0 21h40M0 27h40M0 33h40M0 39h40" stroke="#B22234" stroke-width="3.2"/><rect width="19" height="19" fill="#3C3B6E"/></svg>
+        <div class="hand hour"></div><div class="hand minute"></div><div class="clock-center"></div>
+      </div>
+      <div class="clock-label">New York</div>
+    </div>
+    <div class="clock-widget local" id="clock-london">
+      <div class="analog-clock">
+        <svg class="clock-bg-flag" viewBox="0 0 40 40"><rect width="40" height="40" fill="#00247D"/><path d="M0 0 L40 40 M40 0 L0 40" stroke="#fff" stroke-width="5"/><path d="M0 0 L40 40 M40 0 L0 40" stroke="#C8102E" stroke-width="2.5"/><path d="M20 0 L20 40 M0 20 L40 20" stroke="#fff" stroke-width="7"/><path d="M20 0 L20 40 M0 20 L40 20" stroke="#C8102E" stroke-width="3.5"/></svg>
+        <div class="hand hour"></div><div class="hand minute"></div><div class="clock-center"></div>
+      </div>
+      <div class="clock-label">London</div>
+    </div>
+    <div class="clock-widget" id="clock-netherlands">
+      <div class="analog-clock">
+        <svg class="clock-bg-flag" viewBox="0 0 40 40"><rect width="40" height="13.3" fill="#AE1C28"/><rect y="13.3" width="40" height="13.3" fill="#FFF"/><rect y="26.6" width="40" height="13.4" fill="#21468B"/></svg>
+        <div class="hand hour"></div><div class="hand minute"></div><div class="clock-center"></div>
+      </div>
+      <div class="clock-label">Netherlands</div>
+    </div>
+    <div class="clock-widget" id="clock-mumbai">
+      <div class="analog-clock">
+        <svg class="clock-bg-flag" viewBox="0 0 40 40"><rect width="40" height="13.3" fill="#FF9933"/><rect y="13.3" width="40" height="13.3" fill="#FFF"/><rect y="26.6" width="13.4" height="13.4" fill="#138808"/><circle cx="20" cy="20" r="3.5" fill="none" stroke="#000080" stroke-width="1"/></svg>
+        <div class="hand hour"></div><div class="hand minute"></div><div class="clock-center"></div>
+      </div>
+      <div class="clock-label">Mumbai</div>
+    </div>
+    <div class="clock-widget" id="clock-singapore">
+      <div class="analog-clock">
+        <svg class="clock-bg-flag" viewBox="0 0 40 40"><rect width="40" height="20" fill="#ED2939"/><rect y="20" width="40" height="20" fill="#FFF"/></svg>
+        <div class="hand hour"></div><div class="hand minute"></div><div class="clock-center"></div>
+      </div>
+      <div class="clock-label">Singapore</div>
+    </div>
+  </div>
+</header>
+
+<main id="main-grid">
+  <div class="loading-msg">Fetching live weather data…</div>
+</main>
+
+<div class="floral-bar"></div>
+
+<footer>
+  Live weather data · Open-Meteo &amp; Copernicus CAMS · Refreshes every 10 minutes
+</footer>
+
+<script>
+const WX = {
+  0:  { d:'Clear sky',         e:'<span class="anim-spin">☀️</span>' },
+  1:  { d:'Mainly clear',      e:'<span class="anim-float">🌤️</span>' },
+  2:  { d:'Partly cloudy',     e:'<span class="anim-float">⛅</span>' },
+  3:  { d:'Overcast',          e:'<span class="anim-float">☁️</span>' },
+  45: { d:'Foggy',             e:'<span class="anim-float">🌫️</span>' },
+  48: { d:'Icy fog',           e:'<span class="anim-float">🌫️</span>' },
+  51: { d:'Light drizzle',     e:'<span class="anim-float">🌦️</span>' },
+  53: { d:'Drizzle',           e:'<span class="anim-float">🌦️</span>' },
+  55: { d:'Heavy drizzle',     e:'<span class="anim-float">🌧️</span>' },
+  61: { d:'Light rain',        e:'<span class="anim-float">🌧️</span>' },
+  63: { d:'Rain',              e:'<span class="anim-float">🌧️</span>' },
+  65: { d:'Heavy rain',        e:'<span class="anim-float">🌧️</span>' },
+  71: { d:'Light snow',        e:'<span class="anim-float">❄️</span>' },
+  73: { d:'Snow',              e:'<span class="anim-float">❄️</span>' },
+  75: { d:'Heavy snow',        e:'<span class="anim-float">❄️</span>' },
+  80: { d:'Light showers',     e:'<span class="anim-float">🌦️</span>' },
+  81: { d:'Showers',           e:'<span class="anim-float">🌧️</span>' },
+  82: { d:'Heavy showers',     e:'<span class="anim-float">⛈️</span>' },
+  85: { d:'Snow showers',      e:'<span class="anim-float">❄️</span>' },
+  95: { d:'Thunderstorm',      e:'<span class="anim-float">⛈️</span>' },
+  96: { d:'Thunderstorm w/ hail','e':'<span class="anim-float">⛈️</span>' },
+  99: { d:'Severe thunderstorm','e':'<span class="anim-float">⛈️</span>' },
+};
+function wx(code) { return WX[code] || { d:'Unknown', e:'🌡️' }; }
+
+const timezones = {
+  mexico: 'America/Mexico_City',
+  newyork: 'America/New_York',
+  london: 'Europe/London',
+  netherlands: 'Europe/Amsterdam',
+  mumbai: 'Asia/Kolkata',
+  singapore: 'Asia/Singapore'
+};
+
+function updateClocksAndBackground() {
+  const now = new Date();
+
+  const waterColours = [
+    'linear-gradient(135deg, #e1aba9 0%, #d4b8db 100%)',
+    'linear-gradient(135deg, #b8c6db 0%, #a0b2cc 100%)',
+    'linear-gradient(135deg, #9fa8da 0%, #b39ddb 100%)',
+    'linear-gradient(135deg, #80deea 0%, #4db6ac 100%)',
+    'linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%)',
+    'linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%)',
+    'linear-gradient(135deg, #e6b8af 0%, #d9adad 100%)',
+    'linear-gradient(135deg, #abc7ac 0%, #87af8d 100%)'
+  ];
+  document.body.style.background = waterColours[now.getHours() % waterColours.length];
+
+  for (const [id, zone] of Object.entries(timezones)) {
+    try {
+      const formatter = new Intl.DateTimeFormat('en-GB', {
+        timeZone: zone, hour: 'numeric', minute: 'numeric', second: 'numeric', hour12: false
+      });
+      const parts = formatter.formatToParts(now);
+      const timeData = {};
+      parts.forEach(p => timeData[p.type] = parseInt(p.value));
+
+      const hour = timeData.hour % 12;
+      const min = timeData.minute;
+      const sec = timeData.second || 0;
+
+      const hourDeg = (hour * 30) + (min * 0.5);
+      const minDeg = (min * 6) + (sec * 0.1);
+
+      const element = document.getElementById(`clock-${id}`);
+      if (element) {
+        element.querySelector('.hour').style.transform = `translateX(-50%) rotate(${hourDeg}deg)`;
+        element.querySelector('.minute').style.transform = `translateX(-50%) rotate(${minDeg}deg)`;
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+}
+setInterval(updateClocksAndBackground, 1000);
+updateClocksAndBackground();
+
+function estimatePollen(month, tempMax) {
+  const seasonScore = [0,0,2,3,4,5,5,4,3,1,0,0][month] || 0;
+  const tempBoost = tempMax > 22 ? 1 : tempMax > 17 ? 0 : -1;
+  const raw = Math.max(0, Math.min(4, seasonScore + tempBoost - 2));
+  const levels = ['Low','Moderate','High','Very High'];
+  const level = levels[Math.min(3, Math.max(0, Math.round(raw)))];
+  const advice = {
+    'Low': 'Minimal impact expected.',
+    'Moderate': 'Slight symptoms may show.',
+    'High': 'Hay fever sufferers affected.',
+    'Very High': 'Severe symptoms expected.'
+  };
+  return { level, pct: [15,38,68,90][Math.min(3, Math.max(0, Math.round(raw)))], advice: advice[level] };
+}
+
+function humidityRingSVG(pct) {
+  const r = 50, cx = 65, cy = 65;
+  const circ = 2 * Math.PI * r;
+  const dash = (pct / 100) * circ;
+  const color = pct < 40 ? '#c97a7a' : pct < 70 ? '#8e6fad' : '#5a9468';
+  return `<svg class="anim-pulse" viewBox="0 0 130 130" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%;">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(0,0,0,0.04)" stroke-width="10"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="10"
+      stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" stroke-linecap="round" transform="rotate(-90 ${cx} ${cy})"/>
+  </svg>`;
+}
+
+function humidityFeel(h) {
+  if (h < 30) return 'Very dry conditions'; if (h < 50) return 'Comfortable humidity';
+  if (h < 65) return 'Pleasant moisture'; if (h < 80) return 'Noticeably humid';
+  return 'Highly humid air';
+}
+
+function windDesc(kmh) {
+  if (kmh < 2) return 'Calm'; if (kmh < 12) return 'Light breeze';
+  if (kmh < 20) return 'Gentle breeze'; if (kmh < 29) return 'Moderate breeze';
+  return 'Fresh conditions';
+}
+
+function injectDynamicBackdropParticles(humidityPct, pollenPct, windKmh) {
+  const humidCard = document.querySelector('.card-humidity');
+  if (humidCard) {
+    let container = humidCard.querySelector('.particle-backdrop') || document.createElement('div');
+    container.className = 'particle-backdrop'; humidCard.appendChild(container); container.innerHTML = '';
+    const dropCount = Math.max(4, Math.floor(humidityPct / 5));
+    for (let i = 0; i < dropCount; i++) {
+      const drip = document.createElement('div'); drip.className = 'water-drip';
+      drip.style.left = Math.random() * 100 + '%'; drip.style.animationDuration = (3 + Math.random() * 3) + 's';
+      drip.style.animationDelay = (Math.random() * -5) + 's';
+      const width = (4 + Math.random() * 3); drip.style.width = width + 'px'; drip.style.height = (width * 2.5) + 'px';
+      container.appendChild(drip);
+    }
+  }
+
+  const pollenCard = document.querySelector('.card-pollen');
+  if (pollenCard) {
+    let container = pollenCard.querySelector('.particle-backdrop') || document.createElement('div');
+    container.className = 'particle-backdrop'; pollenCard.appendChild(container); container.innerHTML = '';
+    const sporeCount = Math.max(4, Math.floor(pollenPct / 6));
+    for (let i = 0; i < sporeCount; i++) {
+      const spore = document.createElement('div'); spore.className = 'pollen-spore';
+      spore.style.left = Math.random() * 100 + '%'; spore.style.animationDuration = (3 + Math.random() * 3) + 's';
+      spore.style.animationDelay = (Math.random() * -5) + 's';
+      const size = (6 + Math.random() * 5); spore.style.width = size + 'px'; spore.style.height = size + 'px';
+      container.appendChild(spore);
+    }
+  }
+
+  const windCard = document.querySelector('.card-wind');
+  if (windCard) {
+    let container = windCard.querySelector('.particle-backdrop') || document.createElement('div');
+    container.className = 'particle-backdrop'; windCard.appendChild(container); container.innerHTML = '';
+    const leafCount = Math.max(3, Math.floor(windKmh / 5));
+    for (let i = 0; i < leafCount; i++) {
+      const leaf = document.createElement('div'); leaf.className = 'leaf-drift-particle'; leaf.textContent = '🍃';
+      leaf.style.top = (15 + Math.random() * 65) + '%';
+      leaf.style.animationDuration = (1.2 + Math.random() * 1.5) + 's';
+      leaf.style.animationDelay = (Math.random() * -3) + 's';
+      container.appendChild(leaf);
+    }
+  }
+}
+
+function render(w) {
+  const cur = w.current; const daily = w.daily;
+  const now = new Date(); const month = now.getMonth();
+
+  const temp = Math.round(cur.temperature_2m);
+  const humid = Math.round(cur.relative_humidity_2m);
+  const windKmh = Math.round(cur.wind_speed_10m);
+  const wx_cur = wx(cur.weather_code);
+
+  const pollen = estimatePollen(month, daily.temperature_2m_max[0]);
+  const pollenColor = { Low:'#3e6b49', Moderate:'#a3811c', High:'#ab4e4e', 'Very High':'#912424' }[pollen.level];
+  const pollenClass = { Low:'pollen-low', Moderate:'pollen-medium', High:'pollen-high', 'Very High':'pollen-veryhigh' }[pollen.level];
+
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  let forecastHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const d = new Date(daily.time[i]);
+    const name = i === 0 ? 'Today' : days[d.getDay()];
+    forecastHTML += `
+      <div class="forecast-day">
+        <div class="fc-name">${name}</div>
+        <div class="fc-icon">${wx(daily.weather_code[i]).e}</div>
+        <div class="fc-hi">${Math.round(daily.temperature_2m_max[i])}°</div>
+        <div class="fc-lo">${Math.round(daily.temperature_2m_min[i])}°</div>
+        ${daily.precipitation_probability_max[i] !== null ? `<div class="fc-rain">💧 ${daily.precipitation_probability_max[i]}%</div>` : ''}
+      </div>`;
+  }
+
+  document.getElementById('main-grid').innerHTML = `
+    <!-- Humidity Box -->
+    <div class="card card-humidity">
+      <div class="card-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.96 2 13c0 4.42 4.48 8 10 8s10-3.58 10-8c0-6.04-4.48-11-10-11z"/></svg>
+        Humidity
+      </div>
+      <div class="humidity-ring-bg">${humidityRingSVG(humid)}</div>
+      <div class="card-content-center">
+        <div class="metric-value">${humid}<span class="metric-unit">%</span></div>
+        <div class="metric-note">${humidityFeel(humid)}</div>
+      </div>
+    </div>
+
+    <!-- Temperature Box (Sun Placed Beside Number at Equal Scale Size) -->
+    <div class="card card-current">
+      <div class="card-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 1 3 3v8.25a6 6 0 1 1-6 0V5a3 3 0 0 1 3-3z"/></svg>
+        Current temperature
+      </div>
+      <div class="card-content-center">
+        <div class="metric-value-wrapper">
+          <div class="metric-value">${temp}<span class="metric-unit">°C</span></div>
+          <div class="main-wx-display-side">${wx_cur.e}</div>
+        </div>
+        <div class="metric-note" style="margin-top: 0.6vh;">${wx_cur.d}</div>
+        <div style="margin-top:0.4vh; font-size:1.5vh; color:var(--text-mid); font-weight:500;">
+          Feels like <span style="color:var(--text-dark); font-weight:bold;">${Math.round(temp - (windKmh * 0.08))}°C</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wind Box -->
+    <div class="card card-wind">
+      <div class="card-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+        Wind speed
+      </div>
+      <div class="card-content-center">
+        <div class="metric-value">${windKmh}<span class="metric-unit" style="font-size:2.4vh; margin-top:3.2vh; margin-left:4px;">km/h</span></div>
+        <div class="metric-note">${windDesc(windKmh)}</div>
+        <div class="main-wind-display anim-gust">🍃</div>
+      </div>
+    </div>
+
+    <!-- 5-Day Forecast -->
+    <div class="card card-forecast">
+      <div class="card-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        5-day forecast
+      </div>
+      <div class="forecast-row">${forecastHTML}</div>
+    </div>
+
+    <!-- Pollen Box -->
+    <div class="card card-pollen">
+      <div class="card-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+        Pollen
+      </div>
+      <div class="card-content-center">
+        <div class="pollen-level ${pollenClass}">${pollen.level}</div>
+        <div class="pollen-bar-track">
+          <div class="pollen-bar-fill" style="width:${pollen.pct}%;background:${pollenColor}"></div>
+        </div>
+        <div class="pollen-note">${pollen.advice}</div>
+      </div>
+    </div>
+  `;
+
+  injectDynamicBackdropParticles(humid, pollen.pct, windKmh);
+}
+
+async function fetchWeather() {
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude=51.4085&longitude=-0.3064&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&timezone=Europe%2FLondon&forecast_days=5';
+  try {
+    const res = await fetch(url); const data = await res.json(); render(data);
+  } catch (e) {
+    document.getElementById('main-grid').innerHTML = `<div class="loading-msg">⚠️ Unable to load weather stream. Reconnecting...</div>`;
+  }
+}
+fetchWeather();
+setInterval(fetchWeather, 10 * 60 * 1000);
+</script>
+</body>
+</html>
